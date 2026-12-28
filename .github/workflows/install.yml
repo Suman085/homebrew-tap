@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   install:
     strategy:
@@ -24,10 +28,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - run: brew install suman085/tap/aidu
-      - run: brew test suman085/tap/aidu
-      - run: brew audit --formula suman085/tap/aidu
       - run: aidu
-      - name: Still signed by its maker and notarized
-        run: |
-          codesign --verify --strict --verbose=2 "$(brew --prefix)/bin/aidu"
-          codesign --test-requirement="=notarized" --verify "$(brew --prefix)/bin/aidu"
+      - name: Signed by its maker and notarized
+        run: codesign --verify --strict --check-notarization -R="notarized" "$(brew --prefix)/bin/aidu"
+      - run: brew audit --cask --online suman085/tap/aidu
+      - run: brew uninstall aidu
