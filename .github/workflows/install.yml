@@ -32,4 +32,7 @@ jobs:
       - name: Signed by its maker and notarized
         run: codesign --verify --strict --check-notarization -R="notarized" "$(brew --prefix)/bin/aidu"
       - run: brew audit --cask --online suman085/tap/aidu
+        env:
+          # Without it, GitHub counts the audit's questions with those of every other machine it runs.
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
       - run: brew uninstall aidu
