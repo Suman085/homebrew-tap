@@ -1,0 +1,33 @@
+name: Install
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS 15, runner: macos-15 }
+          - { name: macOS 15 on Intel, runner: macos-15-intel }
+          - { name: macOS 26, runner: macos-26 }
+          - { name: macOS 27, runner: xcode-27 }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - run: brew install suman085/tap/aidu
+      - run: brew test suman085/tap/aidu
+      - run: brew audit --formula suman085/tap/aidu
+      - run: aidu
+      - name: Still signed by its maker and notarized
+        run: |
+          codesign --verify --strict --verbose=2 "$(brew --prefix)/bin/aidu"
+          codesign --test-requirement="=notarized" --verify "$(brew --prefix)/bin/aidu"
